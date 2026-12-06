@@ -1,23 +1,37 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 
-<div class="page">
-    <div class="sidebar">
+<div class="app-shell">
+    <aside class="sidebar">
         <NavMenu />
-    </div>
+    </aside>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
+    <main class="main-area">
+        <header class="top-header">
+            <div class="breadcrumb">
+                <span>DRIVENOW</span>
+                <span class="breadcrumb-separator">/</span>
+                <strong>Administration</strong>
+            </div>
 
-        <article class="content px-4">
+            <div class="header-right">
+                <span class="header-label">STAFF PORTAL</span>
+                <span class="header-accent"></span>
+            </div>
+        </header>
+
+        <section class="page-content">
             @Body
-        </article>
+        </section>
+
+        <footer class="app-footer">
+            <span>© DriveNow</span>
+            <span>Car Rental Management System</span>
+        </footer>
     </main>
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
     An unhandled error has occurred.
     <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
+    <span class="dismiss">×</span>
 </div>
