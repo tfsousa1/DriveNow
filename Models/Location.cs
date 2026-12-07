@@ -1,0 +1,23 @@
+
+using System.Text.Json.Serialization;
+
+namespace DriveNow.Models;
+
+/// <summary>
+/// Represents a rental office location returned by the Locations API.
+/// Locations are read-only and cannot be created, edited or deleted.
+/// </summary>
+public class Location
+{
+    [JsonPropertyName("id")]
+    public int Id { get; set; }
+
+    [JsonPropertyName("branchName")]
+    public string BranchName { get; set; } = string.Empty;
+
+    [JsonPropertyName("city")]
+    public string City { get; set; } = string.Empty;
+
+    [JsonPropertyName("county")]
+    public string County { get; set; } = string.Empty;
+}
