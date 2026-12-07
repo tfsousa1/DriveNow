@@ -1,0 +1,429 @@
+@page "/bookings"
+
+@using System.Net
+@using DriveNow.Models
+@inject BookingService BookingService
+@inject CarService CarService
+@inject LocationService LocationService
+
+<PageTitle>Bookings | DriveNow</PageTitle>
+
+<div class="bookings-page">
+    <div class="bookings-heading">
+        <div>
+            <span class="section-eyebrow">RENTAL MANAGEMENT</span>
+            <h1>Bookings</h1>
+            <p>Manage customer reservations and rental periods.</p>
+        </div>
+
+        <button class="btn btn-danger" @onclick="OpenCreateForm">
+            + New booking
+        </button>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="bookings-feedback">
+            <div class="spinner-border text-danger" role="status"></div>
+            <p>Loading bookings...</p>
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger">
+            @errorMessage
+            <button class="btn btn-sm btn-outline-danger ms-2" @onclick="LoadDataAsync">Retry</button>
+        </div>
+    }
+    else
+    {
+        <div class="bookings-summary">
+            <div>
+                <span>TOTAL BOOKINGS</span>
+                <strong>@bookings.Count</strong>
+            </div>
+            <div>
+                <span>ACTIVE TODAY</span>
+                <strong>@ActiveBookingsCount</strong>
+            </div>
+            <div>
+                <span>UPCOMING</span>
+                <strong>@UpcomingBookingsCount</strong>
+            </div>
+        </div>
+
+        <div class="bookings-toolbar">
+            <div>
+                <label for="bookingSearch">SEARCH BOOKINGS</label>
+                <input id="bookingSearch"
+                       class="form-control"
+                       @bind="searchTerm"
+                       @bind:event="oninput"
+                       placeholder="Search customer or vehicle..." />
+            </div>
+        </div>
+
+        @if (FilteredBookings.Count == 0)
+        {
+            <div class="bookings-empty">
+                <h3>No bookings found</h3>
+                <p>There are no bookings matching your search.</p>
+            </div>
+        }
+        else
+        {
+            <div class="bookings-table-wrapper">
+                <table class="table bookings-table">
+                    <thead>
+                        <tr>
+                            <th>CUSTOMER</th>
+                            <th>VEHICLE</th>
+                            <th>LOCATION</th>
+                            <th>PICK-UP</th>
+                            <th>RETURN</th>
+                            <th>STATUS</th>
+                            <th class="text-end">ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var booking in FilteredBookings)
+                        {
+                            <tr @key="booking.Id">
+                                <td><strong>@booking.CustomerName</strong></td>
+                                <td>@GetCarName(booking.CarId)</td>
+                                <td>@GetLocationName(booking.LocationId)</td>
+                                <td>@booking.StartDate.ToString("dd MMM yyyy")</td>
+                                <td>@booking.EndDate.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    <span class="booking-status @GetStatusClass(booking)">
+                                        @GetStatus(booking)
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm btn-outline-danger"
+                                            @onclick="() => AskDelete(booking)">
+                                        Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+
+    @if (showForm)
+    {
+        <div class="booking-backdrop">
+            <section class="booking-form-panel">
+                <div class="booking-form-heading">
+                    <div>
+                        <span class="section-eyebrow">RENTAL MANAGEMENT</span>
+                        <h2>New booking</h2>
+                    </div>
+                    <button class="close-form" @onclick="CloseForm" aria-label="Close">×</button>
+                </div>
+
+                <EditForm Model="bookingForm" OnValidSubmit="CreateBookingAsync">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary class="alert alert-danger" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Customer name</label>
+                        <InputText class="form-control" @bind-Value="bookingForm.CustomerName" />
+                        <ValidationMessage For="@(() => bookingForm.CustomerName)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Vehicle</label>
+                        <InputSelect class="form-select" @bind-Value="bookingForm.CarId">
+                            <option value="0">Select a vehicle</option>
+                            @foreach (var car in cars.Where(car => car.Available))
+                            {
+                                <option value="@car.Id">
+                                    @car.Make @car.Model — @car.RegistrationNumber
+                                </option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="@(() => bookingForm.CarId)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Pick-up location</label>
+                        <InputSelect class="form-select" @bind-Value="bookingForm.LocationId">
+                            <option value="0">Select a location</option>
+                            @foreach (var location in locations)
+                            {
+                                <option value="@location.Id">
+                                    @location.BranchName — @location.City
+                                </option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="@(() => bookingForm.LocationId)" />
+                    </div>
+
+                    <div class="booking-date-grid">
+                        <div>
+                            <label class="form-label">Pick-up date</label>
+                            <InputDate class="form-control" @bind-Value="bookingForm.StartDate" />
+                            <ValidationMessage For="@(() => bookingForm.StartDate)" />
+                        </div>
+                        <div>
+                            <label class="form-label">Return date</label>
+                            <InputDate class="form-control" @bind-Value="bookingForm.EndDate" />
+                            <ValidationMessage For="@(() => bookingForm.EndDate)" />
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(formError))
+                    {
+                        <div class="alert alert-danger mt-3">@formError</div>
+                    }
+
+                    <div class="booking-form-actions">
+                        <button type="button" class="btn btn-outline-secondary" @onclick="CloseForm">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-danger" disabled="@isSaving">
+                            @(isSaving ? "Creating..." : "Create booking")
+                        </button>
+                    </div>
+                </EditForm>
+            </section>
+        </div>
+    }
+
+    @if (bookingToDelete is not null)
+    {
+        <div class="booking-backdrop">
+            <section class="booking-delete-panel">
+                <span class="section-eyebrow">CONFIRM ACTION</span>
+                <h2>Delete booking?</h2>
+                <p>
+                    Delete the booking for
+                    <strong>@bookingToDelete.CustomerName</strong>?
+                </p>
+
+                @if (!string.IsNullOrWhiteSpace(deleteError))
+                {
+                    <div class="alert alert-danger">@deleteError</div>
+                }
+
+                <div class="booking-form-actions">
+                    <button class="btn btn-outline-secondary" @onclick="CancelDelete">Cancel</button>
+                    <button class="btn btn-danger" @onclick="DeleteBookingAsync" disabled="@isDeleting">
+                        @(isDeleting ? "Deleting..." : "Confirm delete")
+                    </button>
+                </div>
+            </section>
+        </div>
+    }
+</div>
+
+@code {
+    private List<Booking> bookings = new();
+    private List<Car> cars = new();
+    private List<Location> locations = new();
+
+    private Booking bookingForm = new();
+    private Booking? bookingToDelete;
+
+    private string searchTerm = string.Empty;
+    private string errorMessage = string.Empty;
+    private string formError = string.Empty;
+    private string deleteError = string.Empty;
+
+    private bool isLoading = true;
+    private bool showForm;
+    private bool isSaving;
+    private bool isDeleting;
+
+    private List<Booking> FilteredBookings => bookings
+        .Where(booking =>
+            string.IsNullOrWhiteSpace(searchTerm) ||
+            booking.CustomerName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+            GetCarName(booking.CarId).Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+        .OrderByDescending(booking => booking.StartDate)
+        .ToList();
+
+    private int ActiveBookingsCount => bookings.Count(booking =>
+        booking.StartDate.Date <= DateTime.Today &&
+        booking.EndDate.Date >= DateTime.Today);
+
+    private int UpcomingBookingsCount => bookings.Count(booking =>
+        booking.StartDate.Date > DateTime.Today);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+    }
+
+    /// <summary>
+    /// Loads bookings, cars and locations for the booking management page.
+    /// </summary>
+    private async Task LoadDataAsync()
+    {
+        isLoading = true;
+        errorMessage = string.Empty;
+
+        try
+        {
+            var bookingTask = BookingService.GetBookingsAsync();
+            var carTask = CarService.GetCarsAsync();
+            var locationTask = LocationService.GetLocationsAsync();
+
+            await Task.WhenAll(bookingTask, carTask, locationTask);
+
+            bookings = await bookingTask;
+            cars = await carTask;
+            locations = await locationTask;
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Unable to retrieve booking data. Please check the API connection.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private string GetCarName(int carId)
+    {
+        var car = cars.FirstOrDefault(item => item.Id == carId);
+        return car is null ? $"Car #{carId}" : $"{car.Make} {car.Model}";
+    }
+
+    private string GetLocationName(int locationId)
+    {
+        var location = locations.FirstOrDefault(item => item.Id == locationId);
+        return location is null ? $"Location #{locationId}" : location.BranchName;
+    }
+
+    private string GetStatus(Booking booking)
+    {
+        if (booking.StartDate.Date > DateTime.Today)
+            return "Upcoming";
+
+        if (booking.EndDate.Date < DateTime.Today)
+            return "Completed";
+
+        return "Active";
+    }
+
+    private string GetStatusClass(Booking booking)
+    {
+        return GetStatus(booking).ToLowerInvariant();
+    }
+
+    private void OpenCreateForm()
+    {
+        bookingForm = new Booking
+        {
+            StartDate = DateTime.Today,
+            EndDate = DateTime.Today.AddDays(1)
+        };
+
+        formError = string.Empty;
+        showForm = true;
+    }
+
+    private void CloseForm()
+    {
+        showForm = false;
+        formError = string.Empty;
+    }
+
+    /// <summary>
+    /// Validates booking dates and checks for overlapping reservations before submission.
+    /// The API remains responsible for enforcing conflicts when saving.
+    /// </summary>
+    private async Task CreateBookingAsync()
+    {
+        formError = string.Empty;
+
+        if (bookingForm.StartDate.Date < DateTime.Today)
+        {
+            formError = "The pick-up date cannot be in the past.";
+            return;
+        }
+
+        if (bookingForm.EndDate.Date <= bookingForm.StartDate.Date)
+        {
+            formError = "The return date must be after the pick-up date.";
+            return;
+        }
+
+        var hasOverlap = bookings.Any(existing =>
+            existing.CarId == bookingForm.CarId &&
+            existing.StartDate.Date <= bookingForm.EndDate.Date &&
+            existing.EndDate.Date >= bookingForm.StartDate.Date);
+
+        if (hasOverlap)
+        {
+            formError = "This vehicle already has a booking during the selected dates.";
+            return;
+        }
+
+        isSaving = true;
+
+        try
+        {
+            await BookingService.CreateBookingAsync(bookingForm);
+            showForm = false;
+            await LoadDataAsync();
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Conflict)
+        {
+            formError = "Booking conflict: this vehicle is already reserved for part of this period.";
+        }
+        catch (HttpRequestException)
+        {
+            formError = "The booking could not be created. Please try again.";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void AskDelete(Booking booking)
+    {
+        bookingToDelete = booking;
+        deleteError = string.Empty;
+    }
+
+    private void CancelDelete()
+    {
+        bookingToDelete = null;
+        deleteError = string.Empty;
+    }
+
+    /// <summary>
+    /// Deletes the selected booking through the Bookings API.
+    /// </summary>
+    private async Task DeleteBookingAsync()
+    {
+        if (bookingToDelete is null)
+            return;
+
+        isDeleting = true;
+        deleteError = string.Empty;
+
+        try
+        {
+            await BookingService.DeleteBookingAsync(bookingToDelete.Id);
+            bookingToDelete = null;
+            await LoadDataAsync();
+        }
+        catch (HttpRequestException)
+        {
+            deleteError = "The booking could not be deleted. Please try again.";
+        }
+        finally
+        {
+            isDeleting = false;
+        }
+    }
+}
