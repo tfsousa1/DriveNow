@@ -1,0 +1,414 @@
+@page "/cars"
+
+@using System.Net
+@using DriveNow.Models
+@inject CarService CarService
+
+<PageTitle>Cars | DriveNow</PageTitle>
+
+<div class="cars-page">
+    <div class="cars-heading">
+        <div>
+            <span class="section-eyebrow">FLEET MANAGEMENT</span>
+            <h1>Cars</h1>
+            <p>Manage your vehicle fleet and availability.</p>
+        </div>
+
+        <button class="btn btn-danger add-car-button" @onclick="OpenCreateForm">
+            <span>+</span> Add new car
+        </button>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="cars-feedback">
+            <div class="spinner-border text-danger" role="status"></div>
+            <p>Loading vehicles...</p>
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger" role="alert">
+            @errorMessage
+            <button class="btn btn-sm btn-outline-danger ms-3" @onclick="LoadCarsAsync">
+                Try again
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="cars-toolbar">
+            <div class="cars-search">
+                <label for="carSearch">SEARCH FLEET</label>
+                <input id="carSearch"
+                       class="form-control"
+                       @bind="searchTerm"
+                       @bind:event="oninput"
+                       placeholder="Search registration, make or model..." />
+            </div>
+
+            <div class="cars-filter">
+                <label for="availabilityFilter">AVAILABILITY</label>
+                <select id="availabilityFilter" class="form-select" @bind="availabilityFilter">
+                    <option value="All">All vehicles</option>
+                    <option value="Available">Available</option>
+                    <option value="Unavailable">Unavailable</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="cars-summary">
+            <span><strong>@filteredCars.Count</strong> vehicles displayed</span>
+            <span><strong>@cars.Count</strong> total registered</span>
+        </div>
+
+        @if (filteredCars.Count == 0)
+        {
+            <div class="cars-empty">
+                <h3>No vehicles found</h3>
+                <p>Try changing your search or availability filter.</p>
+            </div>
+        }
+        else
+        {
+            <div class="cars-table-wrapper">
+                <table class="table cars-table">
+                    <thead>
+                        <tr>
+                            <th>VEHICLE</th>
+                            <th>REGISTRATION</th>
+                            <th>YEAR</th>
+                            <th>FUEL</th>
+                            <th>DAILY RATE</th>
+                            <th>STATUS</th>
+                            <th class="text-end">ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var car in filteredCars)
+                        {
+                            <tr @key="car.Id">
+                                <td>
+                                    <strong>@car.Make @car.Model</strong>
+                                </td>
+                                <td>
+                                    <span class="registration-plate">@car.RegistrationNumber</span>
+                                </td>
+                                <td>@car.Year</td>
+                                <td>@car.FuelType</td>
+                                <td class="car-rate">€@car.DailyRate.ToString("N2")</td>
+                                <td>
+                                    @if (car.Available)
+                                    {
+                                        <span class="car-status available">Available</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="car-status unavailable">Unavailable</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="car-actions">
+                                        <button class="btn btn-sm btn-outline-secondary"
+                                                @onclick="() => OpenEditForm(car)">
+                                            Edit
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger"
+                                                @onclick="() => AskDelete(car)">
+                                            Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+
+    @if (showForm)
+    {
+        <div class="car-form-backdrop">
+            <section class="car-form-panel">
+                <div class="car-form-heading">
+                    <div>
+                        <span class="section-eyebrow">FLEET MANAGEMENT</span>
+                        <h2>@(isEditing ? "Edit vehicle" : "Add new vehicle")</h2>
+                    </div>
+                    <button class="close-form" @onclick="CloseForm" aria-label="Close">×</button>
+                </div>
+
+                <EditForm Model="carForm" OnValidSubmit="SaveCarAsync">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary class="alert alert-danger" />
+
+                    <div class="car-form-grid">
+                        <div>
+                            <label class="form-label">Registration number</label>
+                            <InputText class="form-control" @bind-Value="carForm.RegistrationNumber" />
+                            <ValidationMessage For="@(() => carForm.RegistrationNumber)" />
+                        </div>
+
+                        <div>
+                            <label class="form-label">Make</label>
+                            <InputText class="form-control" @bind-Value="carForm.Make" />
+                            <ValidationMessage For="@(() => carForm.Make)" />
+                        </div>
+
+                        <div>
+                            <label class="form-label">Model</label>
+                            <InputText class="form-control" @bind-Value="carForm.Model" />
+                            <ValidationMessage For="@(() => carForm.Model)" />
+                        </div>
+
+                        <div>
+                            <label class="form-label">Year</label>
+                            <InputNumber class="form-control" @bind-Value="carForm.Year" />
+                            <ValidationMessage For="@(() => carForm.Year)" />
+                        </div>
+
+                        <div>
+                            <label class="form-label">Daily rate (€)</label>
+                            <InputNumber class="form-control" @bind-Value="carForm.DailyRate" />
+                            <ValidationMessage For="@(() => carForm.DailyRate)" />
+                        </div>
+
+                        <div>
+                            <label class="form-label">Fuel type</label>
+                            <InputText class="form-control" @bind-Value="carForm.FuelType" />
+                            <ValidationMessage For="@(() => carForm.FuelType)" />
+                        </div>
+                    </div>
+
+                    <div class="form-check car-availability-check">
+                        <InputCheckbox class="form-check-input" @bind-Value="carForm.Available" />
+                        <label class="form-check-label">Vehicle is available</label>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(formError))
+                    {
+                        <div class="alert alert-danger mt-3">@formError</div>
+                    }
+
+                    <div class="car-form-actions">
+                        <button type="button" class="btn btn-outline-secondary" @onclick="CloseForm">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-danger" disabled="@isSaving">
+                            @(isSaving ? "Saving..." : isEditing ? "Save changes" : "Create vehicle")
+                        </button>
+                    </div>
+                </EditForm>
+            </section>
+        </div>
+    }
+
+    @if (carToDelete is not null)
+    {
+        <div class="car-form-backdrop">
+            <section class="delete-confirm-panel">
+                <span class="section-eyebrow">CONFIRM ACTION</span>
+                <h2>Delete vehicle?</h2>
+                <p>
+                    Are you sure you want to delete
+                    <strong>@carToDelete.Make @carToDelete.Model</strong>
+                    (@carToDelete.RegistrationNumber)?
+                </p>
+
+                @if (!string.IsNullOrWhiteSpace(deleteError))
+                {
+                    <div class="alert alert-danger">@deleteError</div>
+                }
+
+                <div class="car-form-actions">
+                    <button class="btn btn-outline-secondary" @onclick="CancelDelete">
+                        Cancel
+                    </button>
+                    <button class="btn btn-danger" @onclick="DeleteCarAsync" disabled="@isDeleting">
+                        @(isDeleting ? "Deleting..." : "Confirm delete")
+                    </button>
+                </div>
+            </section>
+        </div>
+    }
+</div>
+
+@code {
+    private List<Car> cars = new();
+    private Car carForm = new();
+    private Car? carToDelete;
+
+    private string searchTerm = string.Empty;
+    private string availabilityFilter = "All";
+    private string errorMessage = string.Empty;
+    private string formError = string.Empty;
+    private string deleteError = string.Empty;
+
+    private bool isLoading = true;
+    private bool showForm;
+    private bool isEditing;
+    private bool isSaving;
+    private bool isDeleting;
+
+    // Applies the search term and availability filter to the API results.
+    private List<Car> filteredCars => cars
+        .Where(car =>
+            string.IsNullOrWhiteSpace(searchTerm) ||
+            car.RegistrationNumber.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+            car.Make.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+            car.Model.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+        .Where(car =>
+            availabilityFilter == "All" ||
+            (availabilityFilter == "Available" && car.Available) ||
+            (availabilityFilter == "Unavailable" && !car.Available))
+        .ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCarsAsync();
+    }
+
+    /// <summary>
+    /// Retrieves the vehicle list from the Cars API.
+    /// </summary>
+    private async Task LoadCarsAsync()
+    {
+        isLoading = true;
+        errorMessage = string.Empty;
+
+        try
+        {
+            cars = await CarService.GetCarsAsync();
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Unable to connect to the Cars API. Please try again.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void OpenCreateForm()
+    {
+        carForm = new Car
+        {
+            Year = DateTime.Today.Year,
+            DailyRate = 1,
+            Available = true
+        };
+
+        isEditing = false;
+        formError = string.Empty;
+        showForm = true;
+    }
+
+    private void OpenEditForm(Car car)
+    {
+        // Use a separate form model so unsaved changes do not affect the table.
+        carForm = new Car
+        {
+            Id = car.Id,
+            RegistrationNumber = car.RegistrationNumber,
+            Make = car.Make,
+            Model = car.Model,
+            Year = car.Year,
+            DailyRate = car.DailyRate,
+            FuelType = car.FuelType,
+            Available = car.Available
+        };
+
+        isEditing = true;
+        formError = string.Empty;
+        showForm = true;
+    }
+
+    private void CloseForm()
+    {
+        showForm = false;
+        formError = string.Empty;
+    }
+
+    /// <summary>
+    /// Creates a vehicle or updates the selected vehicle through the API.
+    /// </summary>
+    private async Task SaveCarAsync()
+    {
+        isSaving = true;
+        formError = string.Empty;
+
+        try
+        {
+            if (isEditing)
+            {
+                await CarService.UpdateCarAsync(carForm);
+            }
+            else
+            {
+                await CarService.CreateCarAsync(carForm);
+            }
+
+            showForm = false;
+            await LoadCarsAsync();
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Conflict)
+        {
+            formError = "This registration number may already be in use.";
+        }
+        catch (HttpRequestException)
+        {
+            formError = "The vehicle could not be saved. Please check the API and try again.";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void AskDelete(Car car)
+    {
+        carToDelete = car;
+        deleteError = string.Empty;
+    }
+
+    private void CancelDelete()
+    {
+        carToDelete = null;
+        deleteError = string.Empty;
+    }
+
+    /// <summary>
+    /// Deletes the selected vehicle and handles API conflict responses.
+    /// </summary>
+    private async Task DeleteCarAsync()
+    {
+        if (carToDelete is null)
+        {
+            return;
+        }
+
+        isDeleting = true;
+        deleteError = string.Empty;
+
+        try
+        {
+            await CarService.DeleteCarAsync(carToDelete.Id);
+            carToDelete = null;
+            await LoadCarsAsync();
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Conflict)
+        {
+            deleteError = "This vehicle has active bookings and cannot be deleted.";
+        }
+        catch (HttpRequestException)
+        {
+            deleteError = "The vehicle could not be deleted. Please try again.";
+        }
+        finally
+        {
+            isDeleting = false;
+        }
+    }
+}

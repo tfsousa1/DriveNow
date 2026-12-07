@@ -1,11 +1,28 @@
-﻿@using Microsoft.AspNetCore.Authorization
+﻿
 @using DriveNow.Components.Pages
-
 @rendermode InteractiveServer
 
 <Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
-        <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+
+        @* The login page is the only public route. *@
+        @if (routeData.PageType == typeof(Login))
+        {
+            <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+        }
+        else
+        {
+            @* All other pages require an authenticated user. *@
+            <AuthorizeView>
+                <Authorized>
+                    <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+                </Authorized>
+                <NotAuthorized>
+                    <RedirectToLogin />
+                </NotAuthorized>
+            </AuthorizeView>
+        }
+
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
 </Router>

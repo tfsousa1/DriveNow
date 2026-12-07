@@ -1,0 +1,11 @@
+@inject NavigationManager Navigation
+
+@code {
+    /// <summary>
+    /// Redirects unauthenticated visitors to the public login page.
+    /// </summary>
+    protected override void OnInitialized()
+    {
+        Navigation.NavigateTo("/login");
+    }
+}

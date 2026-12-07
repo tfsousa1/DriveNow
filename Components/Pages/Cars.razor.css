@@ -1,0 +1,304 @@
+
+.cars-page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding-bottom: 40px;
+}
+
+.cars-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    margin-bottom: 34px;
+}
+
+    .cars-heading h1 {
+        margin: 7px 0;
+        color: #242628;
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: -0.8px;
+    }
+
+    .cars-heading p {
+        margin: 0;
+        color: #777a7d;
+    }
+
+.add-car-button {
+    padding: 11px 18px;
+    border: none;
+    background: #d52b2b;
+    font-weight: 600;
+}
+
+    .add-car-button span {
+        margin-right: 7px;
+        font-size: 18px;
+    }
+
+.cars-toolbar {
+    display: flex;
+    gap: 20px;
+    align-items: flex-end;
+    padding: 22px;
+    margin-bottom: 18px;
+    background: #fff;
+    border: 1px solid #e8e7e3;
+    border-radius: 9px;
+}
+
+.cars-search {
+    flex: 1;
+}
+
+.cars-filter {
+    width: 220px;
+}
+
+    .cars-search label,
+    .cars-filter label {
+        display: block;
+        margin-bottom: 8px;
+        color: #777a7d;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+.cars-toolbar .form-control,
+.cars-toolbar .form-select {
+    min-height: 43px;
+    border-color: #e2e1dd;
+    font-size: 13px;
+}
+
+.cars-summary {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 2px 12px;
+    color: #777a7d;
+    font-size: 12px;
+}
+
+    .cars-summary strong {
+        color: #292b2d;
+    }
+
+.cars-table-wrapper {
+    overflow-x: auto;
+    background: #fff;
+    border: 1px solid #e8e7e3;
+    border-radius: 9px;
+}
+
+.cars-table {
+    min-width: 850px;
+    margin: 0;
+    vertical-align: middle;
+}
+
+    .cars-table thead th {
+        padding: 17px 16px;
+        background: #faf9f7;
+        border-bottom: 1px solid #e8e7e3;
+        color: #85878a;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        white-space: nowrap;
+    }
+
+    .cars-table tbody td {
+        padding: 17px 16px;
+        border-color: #efeeeb;
+        color: #55585b;
+        font-size: 13px;
+    }
+
+        .cars-table tbody td strong {
+            color: #292b2d;
+            font-weight: 650;
+        }
+
+.registration-plate {
+    display: inline-block;
+    padding: 5px 9px;
+    border: 1px solid #deddd9;
+    border-radius: 4px;
+    background: #f7f6f3;
+    color: #343638;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.car-rate {
+    color: #292b2d !important;
+    font-weight: 650;
+}
+
+.car-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+    .car-status.available {
+        background: #e8f4ec;
+        color: #287044;
+    }
+
+    .car-status.unavailable {
+        background: #f8eaea;
+        color: #ad3434;
+    }
+
+.car-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 7px;
+}
+
+    .car-actions .btn {
+        font-size: 11px;
+    }
+
+.cars-empty,
+.cars-feedback {
+    padding: 55px 20px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid #e8e7e3;
+    border-radius: 9px;
+    color: #777a7d;
+}
+
+    .cars-empty h3 {
+        color: #292b2d;
+        font-size: 17px;
+    }
+
+    .cars-feedback p {
+        margin-top: 12px;
+    }
+
+.car-form-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    overflow-y: auto;
+    background: rgb(25 27 29 / 55%);
+}
+
+.car-form-panel,
+.delete-confirm-panel {
+    width: 100%;
+    max-width: 650px;
+    padding: 30px;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 20px 60px rgb(0 0 0 / 18%);
+}
+
+.car-form-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 25px;
+}
+
+    .car-form-heading h2,
+    .delete-confirm-panel h2 {
+        margin: 7px 0 0;
+        color: #252729;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+.close-form {
+    border: 0;
+    background: transparent;
+    color: #777;
+    font-size: 28px;
+    line-height: 1;
+}
+
+.car-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+    .car-form-grid .form-label {
+        color: #55585b;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .car-form-grid .form-control {
+        min-height: 42px;
+        border-color: #deddd9;
+        font-size: 13px;
+    }
+
+    .car-form-grid .validation-message {
+        color: #c62828;
+        font-size: 11px;
+    }
+
+.car-availability-check {
+    margin-top: 22px;
+    color: #444;
+    font-size: 13px;
+}
+
+.car-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.delete-confirm-panel {
+    max-width: 440px;
+}
+
+    .delete-confirm-panel p {
+        margin-top: 15px;
+        color: #666;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+@media (max-width: 700px) {
+    .cars-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .cars-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .cars-filter {
+        width: 100%;
+    }
+
+    .car-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .car-form-panel,
+    .delete-confirm-panel {
+        padding: 22px;
+    }
+}
