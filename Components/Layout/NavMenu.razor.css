@@ -1,3 +1,4 @@
+
 .brand-area {
     padding: 32px 27px 29px;
     border-bottom: 1px solid #343638;
@@ -109,15 +110,23 @@
 
 .sidebar-footer {
     display: flex;
-    align-items: center;
-    gap: 12px;
+    flex-direction: column;
+    gap: 16px;
     padding: 21px 25px;
     border-top: 1px solid #343638;
+}
+
+.footer-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
 }
 
 .footer-mark {
     width: 34px;
     height: 34px;
+    flex-shrink: 0;
     display: grid;
     place-items: center;
     border: 1px solid #555653;
@@ -128,22 +137,62 @@
     letter-spacing: .5px;
 }
 
-.footer-copy strong,
-.footer-copy span {
-    display: block;
+.footer-copy {
+    min-width: 0;
 }
 
-.footer-copy strong {
-    color: #e8e6e1;
-    font-size: 11px;
-    font-weight: 650;
+    .footer-copy strong,
+    .footer-copy span {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .footer-copy strong {
+        color: #e8e6e1;
+        font-size: 11px;
+        font-weight: 650;
+    }
+
+    .footer-copy span {
+        margin-top: 4px;
+        color: #92918e;
+        font-size: 10px;
+    }
+
+.signout-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 36px;
+    border: 1px solid #454749;
+    border-radius: 5px;
+    background: transparent;
+    color: #c1c0bc;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
 }
 
-.footer-copy span {
-    margin-top: 4px;
-    color: #92918e;
-    font-size: 10px;
-}
+    .signout-button svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .signout-button:hover {
+        background: #303033;
+        border-color: #d52b2b;
+        color: #ffffff;
+    }
 
 @media (max-width: 760px) {
     .brand-area {

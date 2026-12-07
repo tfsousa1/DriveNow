@@ -1,3 +1,7 @@
+
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+
 <div class="brand-area">
     <a class="brand-link" href="/">
         <span class="brand-symbol">D</span>
@@ -49,9 +53,45 @@
 </div>
 
 <div class="sidebar-footer">
-    <div class="footer-mark">DN</div>
-    <div class="footer-copy">
-        <strong>DriveNow</strong>
-        <span>Rental management</span>
-    </div>
+    <AuthorizeView>
+        <Authorized Context="authState">
+            <div class="footer-user">
+                <div class="footer-mark">DN</div>
+                <div class="footer-copy">
+                    <strong>@(authState.User.Identity?.Name ?? "Staff")</strong>
+                    <span>Authenticated staff</span>
+                </div>
+            </div>
+
+            <button class="signout-button" @onclick="HandleLogout">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M10 17l5-5-5-5" />
+                    <path d="M15 12H3" />
+                    <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+                </svg>
+                <span>Sign out</span>
+            </button>
+        </Authorized>
+
+        <NotAuthorized>
+            <div class="footer-user">
+                <div class="footer-mark">DN</div>
+                <div class="footer-copy">
+                    <strong>DriveNow</strong>
+                    <span>Staff access</span>
+                </div>
+            </div>
+        </NotAuthorized>
+    </AuthorizeView>
 </div>
+
+@code {
+    /// <summary>
+    /// Ends the current session and returns the user to the login page.
+    /// </summary>
+    private async Task HandleLogout()
+    {
+        await AuthService.LogoutAsync();
+        Navigation.NavigateTo("/login");
+    }
+}

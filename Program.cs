@@ -1,12 +1,23 @@
 
 using DriveNow.Components;
 using DriveNow.Services;
+using Microsoft.AspNetCore.Components.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Register the Blazor components and interactive server rendering.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+// Enable authentication state and authorization for Blazor components.
+builder.Services.AddAuthorizationCore();
+builder.Services.AddCascadingAuthenticationState();
+
+// Register the custom authentication provider and login service.
+builder.Services.AddScoped<CustomAuthStateProvider>();
+builder.Services.AddScoped<AuthenticationStateProvider>(serviceProvider =>
+    serviceProvider.GetRequiredService<CustomAuthStateProvider>());
+builder.Services.AddScoped<AuthService>();
 
 // Register the API services with their shared base address.
 const string apiBaseAddress = "https://egolance.com/api/";

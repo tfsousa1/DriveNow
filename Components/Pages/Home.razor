@@ -1,7 +1,18 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Dashboard | DriveNow</PageTitle>
 
-<h1>Hello, world!</h1>
+<AuthorizeView>
+    <Authorized>
+        <h1>Dashboard</h1>
+        <p>Welcome to DriveNow Administration.</p>
+    </Authorized>
 
-Welcome to your new app.
+    <NotAuthorized>
+        <div class="container py-5">
+            <h1>Access denied</h1>
+            <p>You must log in to access this page.</p>
+            <a href="/login" class="btn btn-danger">Go to Login</a>
+        </div>
+    </NotAuthorized>
+</AuthorizeView>
