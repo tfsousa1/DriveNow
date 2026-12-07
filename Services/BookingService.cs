@@ -18,12 +18,13 @@ public class BookingService
 
     /// <summary>
     /// Retrieves all bookings from the API.
+    /// The Bookings endpoint returns a JSON array directly.
     /// </summary>
     public async Task<List<Booking>> GetBookingsAsync()
     {
-        var response = await _httpClient.GetFromJsonAsync<ApiResponse<Booking>>("bookings");
+        var bookings = await _httpClient.GetFromJsonAsync<List<Booking>>("bookings");
 
-        return response?.Value ?? new List<Booking>();
+        return bookings ?? new List<Booking>();
     }
 
     /// <summary>

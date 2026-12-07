@@ -1,18 +1,209 @@
 ﻿@page "/"
 
+@inject DashboardService DashboardService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+
 <PageTitle>Dashboard | DriveNow</PageTitle>
 
-<AuthorizeView>
-    <Authorized>
-        <h1>Dashboard</h1>
-        <p>Welcome to DriveNow Administration.</p>
-    </Authorized>
+<div class="dashboard-page">
 
-    <NotAuthorized>
-        <div class="container py-5">
-            <h1>Access denied</h1>
-            <p>You must log in to access this page.</p>
-            <a href="/login" class="btn btn-danger">Go to Login</a>
+    @* Dashboard heading and reporting date. *@
+    <div class="dashboard-heading">
+        <div>
+            <span class="section-eyebrow">OVERVIEW</span>
+            <h1>Dashboard</h1>
+            <p>Welcome to DriveNow Administration.</p>
         </div>
-    </NotAuthorized>
-</AuthorizeView>
+
+        <div class="dashboard-date">
+            <span>REPORT DATE</span>
+            <strong>@DateTime.Today.ToString("dd MMM yyyy")</strong>
+        </div>
+    </div>
+
+    @* Show a loading indicator while the API data is being retrieved. *@
+    @if (isLoading)
+    {
+        <div class="dashboard-feedback">
+            <div class="spinner-border text-danger" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p>Loading dashboard data...</p>
+        </div>
+    }
+    @* Display an error message and retry option if data retrieval fails. *@
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger dashboard-error" role="alert">
+            <strong>Unable to load dashboard data.</strong>
+            <p>@errorMessage</p>
+            <button class="btn btn-outline-danger btn-sm" @onclick="LoadDashboardAsync">
+                Try again
+            </button>
+        </div>
+    }
+    @* Display the statistics only after successful data retrieval. *@
+    else if (stats is not null)
+    {
+        @* Summary cards displaying the four main business indicators. *@
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-label">TOTAL CARS</span>
+                    <div class="stat-icon car-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11" />
+                            <path d="M3 11h18v7H3z" />
+                            <path d="M6 18v2m12-2v2M6 14h.01M18 14h.01" />
+                        </svg>
+                    </div>
+                </div>
+                <strong class="stat-value">@stats.TotalCars</strong>
+                <span class="stat-description">Vehicles registered in the fleet</span>
+                <div class="stat-card-accent"></div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-label">AVAILABLE CARS</span>
+                    <div class="stat-icon available-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 12.5l4.5 4.5L19 7" />
+                            <circle cx="12" cy="12" r="9" />
+                        </svg>
+                    </div>
+                </div>
+                <strong class="stat-value">@stats.AvailableCars</strong>
+                <span class="stat-description">Vehicles marked as available</span>
+                <div class="stat-card-accent"></div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-label">ACTIVE BOOKINGS</span>
+                    <div class="stat-icon booking-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="4" y="5" width="16" height="16" rx="2" />
+                            <path d="M8 3v4m8-4v4M4 10h16M8 14h3m-3 3h6" />
+                        </svg>
+                    </div>
+                </div>
+                <strong class="stat-value">@stats.ActiveBookings</strong>
+                <span class="stat-description">Bookings active today</span>
+                <div class="stat-card-accent"></div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-label">TOTAL LOCATIONS</span>
+                    <div class="stat-icon location-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                            <circle cx="12" cy="10" r="2.5" />
+                        </svg>
+                    </div>
+                </div>
+                <strong class="stat-value">@stats.TotalLocations</strong>
+                <span class="stat-description">Rental branches registered</span>
+                <div class="stat-card-accent"></div>
+            </div>
+        </div>
+
+        @* Fleet availability summary based on the retrieved car statistics. *@
+        <div class="dashboard-section">
+            <div class="section-heading">
+                <div>
+                    <span class="section-eyebrow">SYSTEM STATUS</span>
+                    <h2>Fleet overview</h2>
+                </div>
+                <span class="live-indicator">
+                    <span></span>
+                    API DATA
+                </span>
+            </div>
+
+            <div class="fleet-summary">
+                <div class="fleet-summary-item">
+                    <span>Cars available</span>
+                    <strong>@stats.AvailableCars of @stats.TotalCars</strong>
+                </div>
+
+                <div class="fleet-progress-track">
+                    <div class="fleet-progress-fill"
+                         style="@($"width: {AvailabilityPercentage}%")">
+                    </div>
+                </div>
+
+                <div class="fleet-summary-footer">
+                    <span>Fleet availability</span>
+                    <strong>@AvailabilityPercentage.ToString("0.#")%</strong>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private DashboardStats? stats;
+    private bool isLoading = true;
+    private string errorMessage = string.Empty;
+
+    /// <summary>
+    /// Calculates the percentage of cars currently marked as available.
+    /// Returns zero when the fleet contains no registered cars.
+    /// </summary>
+    private double AvailabilityPercentage =>
+        stats is null || stats.TotalCars == 0
+            ? 0
+            : (double)stats.AvailableCars / stats.TotalCars * 100;
+
+    /// <summary>
+    /// Checks the current user's authentication before loading dashboard data.
+    /// Unauthenticated visitors are redirected to the login page.
+    /// </summary>
+    protected override async Task OnInitializedAsync()
+    {
+        var authenticationState =
+            await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+        if (authenticationState.User.Identity?.IsAuthenticated != true)
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+
+        await LoadDashboardAsync();
+    }
+
+    /// <summary>
+    /// Retrieves dashboard statistics and handles API communication errors.
+    /// </summary>
+    private async Task LoadDashboardAsync()
+    {
+        isLoading = true;
+        errorMessage = string.Empty;
+
+        try
+        {
+            stats = await DashboardService.GetDashboardStatsAsync();
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "The API could not be reached. Please check your connection and try again.";
+        }
+        catch (Exception ex)
+        {
+            // Log the complete exception to help identify unexpected dashboard errors.
+            Console.Error.WriteLine($"Dashboard loading error: {ex}");
+
+            // Display the exception message temporarily during development.
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

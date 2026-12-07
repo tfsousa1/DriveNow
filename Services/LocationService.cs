@@ -18,12 +18,13 @@ public class LocationService
 
     /// <summary>
     /// Retrieves all rental locations from the API.
+    /// The Locations endpoint returns a JSON array directly.
     /// </summary>
     public async Task<List<Location>> GetLocationsAsync()
     {
-        var response = await _httpClient.GetFromJsonAsync<ApiResponse<Location>>("locations");
+        var locations = await _httpClient.GetFromJsonAsync<List<Location>>("locations");
 
-        return response?.Value ?? new List<Location>();
+        return locations ?? new List<Location>();
     }
 
     /// <summary>

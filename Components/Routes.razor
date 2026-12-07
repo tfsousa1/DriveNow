@@ -1,19 +1,11 @@
-﻿@rendermode InteractiveServer
+﻿@using Microsoft.AspNetCore.Authorization
+@using DriveNow.Components.Pages
+
+@rendermode InteractiveServer
 
 <Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
-        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
-            <NotAuthorized>
-                <LayoutView Layout="typeof(Layout.MainLayout)">
-                    <div class="container py-5">
-                        <h1>Access denied</h1>
-                        <p>You must log in to access this page.</p>
-                        <a href="/login" class="btn btn-danger">Go to Login</a>
-                    </div>
-                </LayoutView>
-            </NotAuthorized>
-        </AuthorizeRouteView>
-
+        <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
 </Router>

@@ -19,12 +19,13 @@ public class CarService
 
     /// <summary>
     /// Retrieves all cars from the API.
+    /// The Cars endpoint returns a JSON array directly.
     /// </summary>
     public async Task<List<Car>> GetCarsAsync()
     {
-        var response = await _httpClient.GetFromJsonAsync<ApiResponse<Car>>("cars");
+        var cars = await _httpClient.GetFromJsonAsync<List<Car>>("cars");
 
-        return response?.Value ?? new List<Car>();
+        return cars ?? new List<Car>();
     }
 
     /// <summary>
