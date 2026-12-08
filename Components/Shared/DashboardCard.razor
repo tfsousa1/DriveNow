@@ -1,0 +1,24 @@
+@* Reusable statistic card. The dashboard supplies its text and SVG icon. *@
+
+<div class="stat-card">
+    <div class="stat-card-top">
+        <span class="stat-label">@Label</span>
+        <div class="stat-icon @IconClass">
+            @IconContent
+        </div>
+    </div>
+
+    <strong class="stat-value">@Value</strong>
+    <span class="stat-description">@Description</span>
+    <div class="stat-card-accent"></div>
+</div>
+
+@code {
+    [Parameter] public string Label { get; set; } = string.Empty;
+    [Parameter] public int Value { get; set; }
+    [Parameter] public string Description { get; set; } = string.Empty;
+    [Parameter] public string IconClass { get; set; } = string.Empty;
+
+    // RenderFragment lets each card display a different SVG icon.
+    [Parameter] public RenderFragment? IconContent { get; set; }
+}

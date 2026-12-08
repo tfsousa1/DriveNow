@@ -2,6 +2,7 @@
 
 @using System.Net
 @using DriveNow.Models
+@using DriveNow.Components.Shared
 @inject BookingService BookingService
 @inject CarService CarService
 @inject LocationService LocationService
@@ -30,10 +31,11 @@
     }
     else if (!string.IsNullOrWhiteSpace(errorMessage))
     {
-        <div class="alert alert-danger">
-            @errorMessage
-            <button class="btn btn-sm btn-outline-danger ms-2" @onclick="LoadDataAsync">Retry</button>
-        </div>
+        <AppAlert Message="@errorMessage" Title="Unable to load booking data" />
+
+        <button class="btn btn-sm btn-outline-danger" @onclick="LoadDataAsync">
+            Retry
+        </button>
     }
     else
     {
@@ -55,11 +57,11 @@
         <div class="bookings-toolbar">
             <div>
                 <label for="bookingSearch">SEARCH BOOKINGS</label>
-                <input id="bookingSearch"
-                       class="form-control"
-                       @bind="searchTerm"
-                       @bind:event="oninput"
-                       placeholder="Search customer or vehicle..." />
+                <SearchBox Id="bookingSearch"
+                           AriaLabel="Search customer or vehicle"
+                           Value="@searchTerm"
+                           ValueChanged="UpdateSearchTerm"
+                           Placeholder="Search customer or vehicle..." />
             </div>
         </div>
 
@@ -178,7 +180,7 @@
 
                     @if (!string.IsNullOrWhiteSpace(formError))
                     {
-                        <div class="alert alert-danger mt-3">@formError</div>
+                        <AppAlert Message="@formError" Title="Booking could not be created" />
                     }
 
                     <div class="booking-form-actions">
@@ -194,31 +196,14 @@
         </div>
     }
 
-    @if (bookingToDelete is not null)
-    {
-        <div class="booking-backdrop">
-            <section class="booking-delete-panel">
-                <span class="section-eyebrow">CONFIRM ACTION</span>
-                <h2>Delete booking?</h2>
-                <p>
-                    Delete the booking for
-                    <strong>@bookingToDelete.CustomerName</strong>?
-                </p>
-
-                @if (!string.IsNullOrWhiteSpace(deleteError))
-                {
-                    <div class="alert alert-danger">@deleteError</div>
-                }
-
-                <div class="booking-form-actions">
-                    <button class="btn btn-outline-secondary" @onclick="CancelDelete">Cancel</button>
-                    <button class="btn btn-danger" @onclick="DeleteBookingAsync" disabled="@isDeleting">
-                        @(isDeleting ? "Deleting..." : "Confirm delete")
-                    </button>
-                </div>
-            </section>
-        </div>
-    }
+    <ConfirmDeleteModal IsVisible="@(bookingToDelete is not null)"
+                        Title="Delete booking?"
+                        Message="@DeleteConfirmationMessage"
+                        ErrorMessage="@deleteError"
+                        IsBusy="@isDeleting"
+                        ConfirmText="Confirm delete"
+                        OnCancel="CancelDelete"
+                        OnConfirm="DeleteBookingAsync" />
 </div>
 
 @code {
@@ -239,6 +224,11 @@
     private bool isSaving;
     private bool isDeleting;
 
+    private string DeleteConfirmationMessage =>
+        bookingToDelete is null
+            ? string.Empty
+            : $"Delete the booking for {bookingToDelete.CustomerName}?";
+
     private List<Booking> FilteredBookings => bookings
         .Where(booking =>
             string.IsNullOrWhiteSpace(searchTerm) ||
@@ -257,6 +247,12 @@
     protected override async Task OnInitializedAsync()
     {
         await LoadDataAsync();
+    }
+
+    private Task UpdateSearchTerm(string value)
+    {
+        searchTerm = value;
+        return Task.CompletedTask;
     }
 
     /// <summary>

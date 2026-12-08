@@ -2,6 +2,7 @@
 
 @using System.Net
 @using DriveNow.Models
+@using DriveNow.Components.Shared
 @inject CarService CarService
 
 <PageTitle>Cars | DriveNow</PageTitle>
@@ -28,23 +29,22 @@
     }
     else if (!string.IsNullOrWhiteSpace(errorMessage))
     {
-        <div class="alert alert-danger" role="alert">
-            @errorMessage
-            <button class="btn btn-sm btn-outline-danger ms-3" @onclick="LoadCarsAsync">
-                Try again
-            </button>
-        </div>
+        <AppAlert Message="@errorMessage" Title="Unable to load vehicles" />
+
+        <button class="btn btn-sm btn-outline-danger" @onclick="LoadCarsAsync">
+            Try again
+        </button>
     }
     else
     {
         <div class="cars-toolbar">
             <div class="cars-search">
                 <label for="carSearch">SEARCH FLEET</label>
-                <input id="carSearch"
-                       class="form-control"
-                       @bind="searchTerm"
-                       @bind:event="oninput"
-                       placeholder="Search registration, make or model..." />
+                <SearchBox Id="carSearch"
+                           AriaLabel="Search registration, make or model"
+                           Value="@searchTerm"
+                           ValueChanged="UpdateSearchTerm"
+                           Placeholder="Search registration, make or model..." />
             </div>
 
             <div class="cars-filter">
@@ -188,7 +188,7 @@
 
                     @if (!string.IsNullOrWhiteSpace(formError))
                     {
-                        <div class="alert alert-danger mt-3">@formError</div>
+                        <AppAlert Message="@formError" Title="Vehicle could not be saved" />
                     }
 
                     <div class="car-form-actions">
@@ -204,34 +204,14 @@
         </div>
     }
 
-    @if (carToDelete is not null)
-    {
-        <div class="car-form-backdrop">
-            <section class="delete-confirm-panel">
-                <span class="section-eyebrow">CONFIRM ACTION</span>
-                <h2>Delete vehicle?</h2>
-                <p>
-                    Are you sure you want to delete
-                    <strong>@carToDelete.Make @carToDelete.Model</strong>
-                    (@carToDelete.RegistrationNumber)?
-                </p>
-
-                @if (!string.IsNullOrWhiteSpace(deleteError))
-                {
-                    <div class="alert alert-danger">@deleteError</div>
-                }
-
-                <div class="car-form-actions">
-                    <button class="btn btn-outline-secondary" @onclick="CancelDelete">
-                        Cancel
-                    </button>
-                    <button class="btn btn-danger" @onclick="DeleteCarAsync" disabled="@isDeleting">
-                        @(isDeleting ? "Deleting..." : "Confirm delete")
-                    </button>
-                </div>
-            </section>
-        </div>
-    }
+    <ConfirmDeleteModal IsVisible="@(carToDelete is not null)"
+                        Title="Delete vehicle?"
+                        Message="@DeleteConfirmationMessage"
+                        ErrorMessage="@deleteError"
+                        IsBusy="@isDeleting"
+                        ConfirmText="Confirm delete"
+                        OnCancel="CancelDelete"
+                        OnConfirm="DeleteCarAsync" />
 </div>
 
 @code {
@@ -251,6 +231,11 @@
     private bool isSaving;
     private bool isDeleting;
 
+    private string DeleteConfirmationMessage =>
+        carToDelete is null
+            ? string.Empty
+            : $"Are you sure you want to delete {carToDelete.Make} {carToDelete.Model} ({carToDelete.RegistrationNumber})?";
+
     // Applies the search term and availability filter to the API results.
     private List<Car> filteredCars => cars
         .Where(car =>
@@ -267,6 +252,12 @@
     protected override async Task OnInitializedAsync()
     {
         await LoadCarsAsync();
+    }
+
+    private Task UpdateSearchTerm(string value)
+    {
+        searchTerm = value;
+        return Task.CompletedTask;
     }
 
     /// <summary>

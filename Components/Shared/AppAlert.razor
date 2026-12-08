@@ -1,0 +1,39 @@
+﻿@* Reusable feedback message for API errors and successful operations. *@
+
+@if (!string.IsNullOrWhiteSpace(Message))
+{
+    <div class="alert @AlertClass d-flex align-items-start gap-2" role="alert">
+        <div class="flex-grow-1">
+            @if (!string.IsNullOrWhiteSpace(Title))
+            {
+                <strong>@Title</strong>
+            }
+            <div>@Message</div>
+        </div>
+
+        @if (Dismissible)
+        {
+            <button type="button"
+                    class="btn-close"
+                    aria-label="Close"
+                    @onclick="OnDismiss">
+            </button>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public string Message { get; set; } = string.Empty;
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string Type { get; set; } = "danger";
+    [Parameter] public bool Dismissible { get; set; }
+    [Parameter] public EventCallback OnDismiss { get; set; }
+
+    private string AlertClass => Type switch
+    {
+        "success" => "alert-success",
+        "warning" => "alert-warning",
+        "info" => "alert-info",
+        _ => "alert-danger"
+    };
+}

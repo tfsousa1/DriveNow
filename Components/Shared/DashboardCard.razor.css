@@ -1,0 +1,101 @@
+
+.stat-card {
+    position: relative;
+    min-width: 0;
+    min-height: 174px;
+    padding: 23px 22px 25px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #eae8e3;
+    border-radius: 7px;
+    box-shadow: 0 3px 12px rgba(32, 34, 36, 0.025);
+}
+
+.stat-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.stat-label {
+    color: #898781;
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: 1.3px;
+}
+
+.stat-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 7px;
+}
+
+    /* ::deep is required because the SVG is supplied by the parent component. */
+    .stat-icon ::deep svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+.car-icon {
+    background: #fae9e7;
+    color: #d52b2b;
+}
+
+.available-icon {
+    background: #e8f1e9;
+    color: #51875d;
+}
+
+.booking-icon {
+    background: #f7f0e2;
+    color: #b68b3d;
+}
+
+.location-icon {
+    background: #e9eef5;
+    color: #59799f;
+}
+
+.stat-value {
+    display: block;
+    margin-top: 16px;
+    color: #252628;
+    font-size: 34px;
+    font-weight: 750;
+    line-height: 1;
+    letter-spacing: -1.5px;
+}
+
+.stat-description {
+    display: block;
+    margin-top: 9px;
+    color: #92908a;
+    font-size: 11px;
+}
+
+.stat-card-accent {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: #e9e7e2;
+}
+
+.stat-card:first-child .stat-card-accent {
+    background: #d52b2b;
+}
+
+@media (max-width: 600px) {
+    .stat-card {
+        min-height: 155px;
+    }
+}

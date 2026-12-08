@@ -1,0 +1,50 @@
+
+/* Consistent feedback styling across DriveNow pages. */
+
+.alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px 18px;
+    margin-bottom: 18px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+    .alert strong {
+        display: block;
+        margin-bottom: 3px;
+        font-weight: 700;
+    }
+
+.alert-danger {
+    color: #963333;
+    background: #f9eded;
+    border-color: #f0d7d7;
+}
+
+.alert-success {
+    color: #287044;
+    background: #e8f4ec;
+    border-color: #d2e8d9;
+}
+
+.alert-warning {
+    color: #966019;
+    background: #fff5e5;
+    border-color: #f2e3c7;
+}
+
+.alert-info {
+    color: #426b85;
+    background: #eaf3f8;
+    border-color: #d5e7f0;
+}
+
+.alert .btn-close {
+    flex-shrink: 0;
+    padding: 5px;
+    font-size: 10px;
+}

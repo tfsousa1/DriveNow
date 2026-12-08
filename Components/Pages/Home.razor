@@ -1,5 +1,6 @@
 ﻿@page "/"
 
+@using DriveNow.Components.Shared
 @inject DashboardService DashboardService
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager Navigation
@@ -35,10 +36,12 @@
     @* Display an error message and retry option if data retrieval fails. *@
     else if (!string.IsNullOrWhiteSpace(errorMessage))
     {
-        <div class="alert alert-danger dashboard-error" role="alert">
-            <strong>Unable to load dashboard data.</strong>
-            <p>@errorMessage</p>
-            <button class="btn btn-outline-danger btn-sm" @onclick="LoadDashboardAsync">
+        <div class="dashboard-error">
+            <AppAlert Title="Unable to load dashboard data."
+                      Message="@errorMessage" />
+
+            <button class="btn btn-outline-danger btn-sm"
+                    @onclick="LoadDashboardAsync">
                 Try again
             </button>
         </div>
@@ -46,69 +49,58 @@
     @* Display the statistics only after successful data retrieval. *@
     else if (stats is not null)
     {
-        @* Summary cards displaying the four main business indicators. *@
+        @* Reusable cards display the four main business indicators. *@
         <div class="stats-grid">
 
-            <div class="stat-card">
-                <div class="stat-card-top">
-                    <span class="stat-label">TOTAL CARS</span>
-                    <div class="stat-icon car-icon">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11" />
-                            <path d="M3 11h18v7H3z" />
-                            <path d="M6 18v2m12-2v2M6 14h.01M18 14h.01" />
-                        </svg>
-                    </div>
-                </div>
-                <strong class="stat-value">@stats.TotalCars</strong>
-                <span class="stat-description">Vehicles registered in the fleet</span>
-                <div class="stat-card-accent"></div>
-            </div>
+            <DashboardCard Label="TOTAL CARS"
+                           Value="@stats.TotalCars"
+                           Description="Vehicles registered in the fleet"
+                           IconClass="car-icon">
+                <IconContent>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11" />
+                        <path d="M3 11h18v7H3z" />
+                        <path d="M6 18v2m12-2v2M6 14h.01M18 14h.01" />
+                    </svg>
+                </IconContent>
+            </DashboardCard>
 
-            <div class="stat-card">
-                <div class="stat-card-top">
-                    <span class="stat-label">AVAILABLE CARS</span>
-                    <div class="stat-icon available-icon">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M5 12.5l4.5 4.5L19 7" />
-                            <circle cx="12" cy="12" r="9" />
-                        </svg>
-                    </div>
-                </div>
-                <strong class="stat-value">@stats.AvailableCars</strong>
-                <span class="stat-description">Vehicles marked as available</span>
-                <div class="stat-card-accent"></div>
-            </div>
+            <DashboardCard Label="AVAILABLE CARS"
+                           Value="@stats.AvailableCars"
+                           Description="Vehicles marked as available"
+                           IconClass="available-icon">
+                <IconContent>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 12.5l4.5 4.5L19 7" />
+                        <circle cx="12" cy="12" r="9" />
+                    </svg>
+                </IconContent>
+            </DashboardCard>
 
-            <div class="stat-card">
-                <div class="stat-card-top">
-                    <span class="stat-label">ACTIVE BOOKINGS</span>
-                    <div class="stat-icon booking-icon">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <rect x="4" y="5" width="16" height="16" rx="2" />
-                            <path d="M8 3v4m8-4v4M4 10h16M8 14h3m-3 3h6" />
-                        </svg>
-                    </div>
-                </div>
-                <strong class="stat-value">@stats.ActiveBookings</strong>
-                <span class="stat-description">Bookings active today</span>
-                <div class="stat-card-accent"></div>
-            </div>
+            <DashboardCard Label="ACTIVE BOOKINGS"
+                           Value="@stats.ActiveBookings"
+                           Description="Bookings active today"
+                           IconClass="booking-icon">
+                <IconContent>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="4" y="5" width="16" height="16" rx="2" />
+                        <path d="M8 3v4m8-4v4M4 10h16M8 14h3m-3 3h6" />
+                    </svg>
+                </IconContent>
+            </DashboardCard>
 
-            <div class="stat-card">
-                <div class="stat-card-top">
-                    <span class="stat-label">TOTAL LOCATIONS</span>
-                    <div class="stat-icon location-icon">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                            <circle cx="12" cy="10" r="2.5" />
-                        </svg>
-                    </div>
-                </div>
-                <strong class="stat-value">@stats.TotalLocations</strong>
-                <span class="stat-description">Rental branches registered</span>
-                <div class="stat-card-accent"></div>
-            </div>
+            <DashboardCard Label="TOTAL LOCATIONS"
+                           Value="@stats.TotalLocations"
+                           Description="Rental branches registered"
+                           IconClass="location-icon">
+                <IconContent>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                        <circle cx="12" cy="10" r="2.5" />
+                    </svg>
+                </IconContent>
+            </DashboardCard>
+
         </div>
 
         @* Fleet availability summary based on the retrieved car statistics. *@
@@ -118,6 +110,7 @@
                     <span class="section-eyebrow">SYSTEM STATUS</span>
                     <h2>Fleet overview</h2>
                 </div>
+
                 <span class="live-indicator">
                     <span></span>
                     API DATA
@@ -198,8 +191,7 @@
             // Log the complete exception to help identify unexpected dashboard errors.
             Console.Error.WriteLine($"Dashboard loading error: {ex}");
 
-            // Display the exception message temporarily during development.
-            errorMessage = ex.Message;
+            errorMessage = "An unexpected error occurred while loading dashboard data.";
         }
         finally
         {

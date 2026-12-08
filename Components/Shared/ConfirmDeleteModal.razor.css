@@ -1,0 +1,70 @@
+
+.shared-confirm-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+    background: rgb(25 27 29 / 55%);
+}
+
+.shared-confirm-panel {
+    width: 100%;
+    max-width: 440px;
+    padding: 30px;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 20px 60px rgb(0 0 0 / 18%);
+}
+
+.confirm-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+    .confirm-heading h2 {
+        margin: 7px 0 0;
+        color: #252729;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .confirm-heading .section-eyebrow {
+        color: #d52b2b;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.6px;
+    }
+
+.shared-confirm-panel p {
+    margin: 18px 0;
+    color: #666;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.shared-confirm-panel .close-form {
+    border: 0;
+    background: transparent;
+    color: #777;
+    font-size: 28px;
+    line-height: 1;
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+@media (max-width: 600px) {
+    .shared-confirm-panel {
+        padding: 22px;
+    }
+}

@@ -1,111 +1,104 @@
 @page "/locations"
 
 @using DriveNow.Models
-@using DriveNow.Services
-
+@using DriveNow.Components.Shared
 @inject LocationService LocationService
 
 <PageTitle>Locations | DriveNow</PageTitle>
 
 <div class="locations-page">
-
     <div class="locations-heading">
         <div>
-            <span class="section-eyebrow">FLEET NETWORK</span>
-            <h1>Locations</h1>
-            <p>View and search DriveNow rental branches.</p>
+            <span class="section-eyebrow">OUR NETWORK</span>
+            <h1>Rental Locations</h1>
+            <p>Explore the branches available across our rental network.</p>
         </div>
 
         <div class="locations-count">
-            <span>REGISTERED BRANCHES</span>
-            <strong>@locations.Count</strong>
+            <span>REGISTERED LOCATIONS</span>
+            <strong>@locations.Count.ToString("00")</strong>
         </div>
     </div>
 
     @if (isLoading)
     {
         <div class="locations-feedback">
-            <div class="spinner-border text-danger" role="status">
-                <span class="visually-hidden">Loading...</span>
-            </div>
+            <div class="spinner-border text-danger" role="status"></div>
             <p>Loading rental locations...</p>
         </div>
     }
     else if (!string.IsNullOrWhiteSpace(errorMessage))
     {
-        <div class="alert alert-danger" role="alert">
-            <strong>Unable to load locations.</strong>
-            <p>@errorMessage</p>
-            <button class="btn btn-outline-danger btn-sm"
-                    @onclick="LoadLocationsAsync">
-                Try again
-            </button>
-        </div>
+        <AppAlert Message="@errorMessage" Title="Unable to load locations" />
+
+        <button class="btn btn-sm btn-outline-danger" @onclick="LoadLocationsAsync">
+            Try again
+        </button>
     }
     else
     {
         <div class="locations-toolbar">
             <div class="locations-search">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="11" cy="11" r="7" />
-                    <path d="m16 16 4 4" />
+                    <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                    <path d="m16 16 4.5 4.5"></path>
                 </svg>
 
-                <input class="form-control"
-                       type="search"
-                       placeholder="Search by branch, city or county..."
-                       @bind="searchTerm"
-                       @bind:event="oninput" />
+                <SearchBox Id="locationSearch"
+                           AriaLabel="Search rental locations"
+                           InputClass="locations-search-input"
+                           Value="@searchTerm"
+                           ValueChanged="UpdateSearchTerm"
+                           Placeholder="Search by branch, city or county..." />
             </div>
 
             <span class="results-count">
-                @FilteredLocations.Count
-                @(FilteredLocations.Count == 1 ? "location" : "locations")
+                @filteredLocations.Count
+                @(filteredLocations.Count == 1 ? "location" : "locations") found
             </span>
         </div>
 
-        @if (FilteredLocations.Count == 0)
+        @if (filteredLocations.Count == 0)
         {
             <div class="locations-empty">
                 <h3>No locations found</h3>
-                <p>Try changing your search terms.</p>
+                <p>Try searching with a different branch, city or county.</p>
             </div>
         }
         else
         {
             <div class="locations-grid">
-                @foreach (var location in FilteredLocations)
+                @foreach (var location in filteredLocations)
                 {
                     <article class="location-card" @key="location.Id">
                         <div class="location-card-top">
                             <div class="location-icon">
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                                    <circle cx="12" cy="10" r="2.5" />
+                                    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+                                    <circle cx="12" cy="10" r="2.5"></circle>
                                 </svg>
                             </div>
 
                             <span class="location-reference">
-                                BRANCH #@location.Id
+                                BRANCH #@location.Id.ToString("000")
                             </span>
                         </div>
 
                         <div class="location-card-info">
                             <h2>@location.BranchName</h2>
-
                             <p>
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M3 10 12 3l9 7v10H3z" />
-                                    <path d="M9 20v-6h6v6" />
+                                    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+                                    <circle cx="12" cy="10" r="2.5"></circle>
                                 </svg>
                                 @location.City, @location.County
                             </p>
                         </div>
 
                         <button class="location-details-button"
-                                @onclick="() => ShowLocationDetails(location)">
-                            View details
-                            <span aria-hidden="true">→</span>
+                                @onclick="() => ShowDetails(location)">
+                            View location details
+                            <span>→</span>
                         </button>
                     </article>
                 }
@@ -113,21 +106,9 @@
         }
     }
 
-    @if (!string.IsNullOrWhiteSpace(detailsErrorMessage))
-    {
-        <div class="alert alert-danger mt-3" role="alert">
-            @detailsErrorMessage
-            <button class="btn-close float-end"
-                    aria-label="Close"
-                    @onclick="() => detailsErrorMessage = string.Empty">
-            </button>
-        </div>
-    }
-
     @if (selectedLocation is not null)
     {
-        <div class="location-details-backdrop"
-             @onclick="CloseLocationDetails">
+        <div class="location-details-backdrop" @onclick="CloseDetails">
             <section class="location-details-panel"
                      role="dialog"
                      aria-modal="true"
@@ -136,21 +117,21 @@
 
                 <div class="details-panel-header">
                     <div>
-                        <span class="section-eyebrow">BRANCH INFORMATION</span>
-                        <h2 id="location-details-title">Location details</h2>
+                        <span class="section-eyebrow">LOCATION DETAILS</span>
+                        <h2 id="location-details-title">Branch information</h2>
                     </div>
 
                     <button class="details-close-button"
-                            aria-label="Close details"
-                            @onclick="CloseLocationDetails">
+                            @onclick="CloseDetails"
+                            aria-label="Close details">
                         ×
                     </button>
                 </div>
 
                 <div class="details-location-icon">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                        <circle cx="12" cy="10" r="2.5" />
+                        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+                        <circle cx="12" cy="10" r="2.5"></circle>
                     </svg>
                 </div>
 
@@ -161,12 +142,10 @@
                         <span>Branch ID</span>
                         <strong>#@selectedLocation.Id</strong>
                     </div>
-
                     <div>
                         <span>City</span>
                         <strong>@selectedLocation.City</strong>
                     </div>
-
                     <div>
                         <span>County</span>
                         <strong>@selectedLocation.County</strong>
@@ -174,7 +153,8 @@
                 </div>
 
                 <p class="details-readonly-note">
-                    Location information is provided by the API and is read-only.
+                    This location is provided by the DriveNow Locations API.
+                    Location records are read-only.
                 </p>
             </section>
         </div>
@@ -185,41 +165,38 @@
     private List<Location> locations = new();
     private Location? selectedLocation;
 
-    private bool isLoading = true;
-    private string errorMessage = string.Empty;
-    private string detailsErrorMessage = string.Empty;
     private string searchTerm = string.Empty;
+    private string errorMessage = string.Empty;
 
-    /// <summary>
-    /// Filters branches by reference number, branch name, city or county.
-    /// </summary>
-    private List<Location> FilteredLocations =>
-        locations
-            .Where(location =>
-                location.Id.ToString().Contains(
-                    searchTerm.Trim(), StringComparison.OrdinalIgnoreCase) ||
-                location.BranchName.Contains(
-                    searchTerm.Trim(), StringComparison.OrdinalIgnoreCase) ||
-                location.City.Contains(
-                    searchTerm.Trim(), StringComparison.OrdinalIgnoreCase) ||
-                location.County.Contains(
-                    searchTerm.Trim(), StringComparison.OrdinalIgnoreCase))
-            .OrderBy(location => location.BranchName)
-            .ToList();
+    private bool isLoading = true;
+
+    // Filters the loaded locations without making another API request.
+    private List<Location> filteredLocations => locations
+        .Where(location =>
+            string.IsNullOrWhiteSpace(searchTerm) ||
+            location.BranchName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+            location.City.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+            location.County.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+        .ToList();
 
     protected override async Task OnInitializedAsync()
     {
         await LoadLocationsAsync();
     }
 
+    private Task UpdateSearchTerm(string value)
+    {
+        searchTerm = value;
+        return Task.CompletedTask;
+    }
+
     /// <summary>
-    /// Retrieves all branches from the Locations API.
+    /// Retrieves all rental locations from the read-only Locations API.
     /// </summary>
     private async Task LoadLocationsAsync()
     {
         isLoading = true;
         errorMessage = string.Empty;
-        detailsErrorMessage = string.Empty;
 
         try
         {
@@ -227,12 +204,7 @@
         }
         catch (HttpRequestException)
         {
-            errorMessage = "The Locations API could not be reached. Please try again.";
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Locations loading error: {ex}");
-            errorMessage = "An unexpected error occurred while loading locations.";
+            errorMessage = "Unable to retrieve rental locations. Please check the API connection.";
         }
         finally
         {
@@ -240,22 +212,14 @@
         }
     }
 
-    /// <summary>
-    /// Opens details using the location already retrieved from the collection API.
-    /// The individual location endpoint currently returns HTTP 404.
-    /// </summary>
-    private void ShowLocationDetails(Location location)
+    // The selected record is already loaded, so the details panel needs no extra API request.
+    private void ShowDetails(Location location)
     {
-        detailsErrorMessage = string.Empty;
         selectedLocation = location;
     }
 
-    /// <summary>
-    /// Closes the location details panel.
-    /// </summary>
-    private void CloseLocationDetails()
+    private void CloseDetails()
     {
         selectedLocation = null;
-        detailsErrorMessage = string.Empty;
     }
 }

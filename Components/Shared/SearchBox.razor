@@ -1,0 +1,23 @@
+﻿@* Reusable search input. The parent page owns and updates the search value. *@
+
+<input id="@Id"
+       type="search"
+       class="form-control @InputClass"
+       placeholder="@Placeholder"
+       value="@Value"
+       aria-label="@AriaLabel"
+       @oninput="HandleInput" />
+
+@code {
+    [Parameter] public string Id { get; set; } = "search";
+    [Parameter] public string Placeholder { get; set; } = "Search...";
+    [Parameter] public string AriaLabel { get; set; } = "Search";
+    [Parameter] public string Value { get; set; } = string.Empty;
+    [Parameter] public string InputClass { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+
+    private Task HandleInput(ChangeEventArgs args)
+    {
+        return ValueChanged.InvokeAsync(args.Value?.ToString() ?? string.Empty);
+    }
+}
